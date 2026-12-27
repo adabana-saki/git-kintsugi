@@ -1,0 +1,25 @@
+name: git-kintsugi
+description: A tea bowl for your year of commits. Every long rest becomes a crack, and every crack is mended in gold
+author: adabana-saki
+branding: { icon: coffee, color: yellow }
+inputs:
+  user: { description: GitHub login to draw, default: '${{ github.repository_owner }}' }
+  name: { description: The name written beside the bowl. Defaults to the login, default: '' }
+  lang: { description: 'en or ja', default: en }
+  seam: { description: 'How many quiet days in a row break the bowl, from 7 to 90', default: '14' }
+  glaze: { description: 'A glaze of your choice. By default it comes from your top language', default: '' }
+  branch: { description: Branch the picture is pushed to. It holds only the picture and is replaced on every run. Leave empty to keep the file in the job, default: kintsugi }
+  out: { description: Folder the picture is written to inside the job, default: kintsugi-dist }
+  token: { description: Token used to read public contributions and push the branch, default: '${{ github.token }}' }
+runs:
+  using: composite
+  steps:
+    - name: Make the bowl
+      shell: bash
+      env: { GITHUB_TOKEN: '${{ inputs.token }}', KINTSUGI_USER: '${{ inputs.user }}', KINTSUGI_NAME: '${{ inputs.name }}', KINTSUGI_LANG: '${{ inputs.lang }}', KINTSUGI_SEAM: '${{ inputs.seam }}', KINTSUGI_GLAZE: '${{ inputs.glaze }}', KINTSUGI_OUT: '${{ inputs.out }}', ACTION_DIR: '${{ github.action_path }}' }
+      run: node "$ACTION_DIR/src/cli.mjs"
+    - name: Push it to its own branch
+      if: inputs.branch != ''
+      shell: bash
+      env: { TOKEN: '${{ inputs.token }}', BRANCH: '${{ inputs.branch }}', OUT: '${{ inputs.out }}', DEFAULT_BRANCH: '${{ github.event.repository.default_branch }}', ACTION_DIR: '${{ github.action_path }}' }
+      run: bash "$ACTION_DIR/scripts/publish.sh"

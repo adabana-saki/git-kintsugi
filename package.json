@@ -1,0 +1,10 @@
+{
+  "name": "git-kintsugi",
+  "version": "1.0.0",
+  "description": "A tea bowl for your year of commits. Every long rest becomes a crack, and every crack is mended in gold",
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs", "gallery": "node scripts/gallery.mjs" },
+  "engines": { "node": ">=20" },
+  "keywords": ["github-profile", "profile-readme", "github-action", "kintsugi", "generative-art", "svg", "contribution-graph"],
+  "license": "MIT"
+}
